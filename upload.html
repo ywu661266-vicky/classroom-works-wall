@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>作品提交 · 课堂作品墙</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+:root{
+  --bg:#080a0f; --panel:#11151d; --panel2:#161c26; --line:rgba(255,255,255,.09);
+  --fg:#eef2f8; --dim:#8b97a8; --accent:#5b8cff; --gold:#ffc75a; --ok:#38d39f; --bad:#ff5c5c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  background:radial-gradient(900px 500px at 10% -10%,#15203a 0%,transparent 60%),
+             radial-gradient(700px 500px at 110% 100%,#1a1630 0%,transparent 55%),var(--bg);
+  color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+}
+button,input,textarea{font-family:inherit}
+button{cursor:pointer}
+.wrap{max-width:520px;margin:0 auto;padding:22px 16px 0}
+.head{display:flex;align-items:flex-start;gap:12px;margin-bottom:20px}
+.head .logo{width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:linear-gradient(180deg,#3b6bf0,#24459f);
+  display:grid;place-items:center;font-size:22px;box-shadow:0 8px 24px -10px #3b6bf0}
+.head h1{margin:0;font-size:20px;font-weight:800;letter-spacing:.3px}
+.head .sub{font-size:12.5px;color:var(--dim);margin-top:5px;line-height:1.5}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.lab{font-size:13px;color:var(--dim);margin:0 0 10px 2px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:10px 14px;border-radius:11px;font-size:14px;background:#0e131b;border:1px solid var(--line);color:#c7d2e2;transition:.15s}
+.chip.on{background:linear-gradient(180deg,#3b6bf0,#2a51c4);border-color:#5279ee;color:#fff;font-weight:700}
+input[type=text],textarea{width:100%;padding:12px 14px;border-radius:11px;background:#0b1017;border:1px solid var(--line);color:var(--fg);font-size:15px;outline:none}
+input[type=text]:focus,textarea:focus{border-color:#5279ee}
+textarea{min-height:110px;line-height:1.6;resize:vertical}
+.tabs{display:flex;gap:4px;background:#0b1017;padding:4px;border-radius:12px;border:1px solid var(--line)}
+.tabs button{flex:1;padding:10px 0;border-radius:9px;font-size:13px;color:var(--dim);border:none;background:none}
+.tabs button.on{background:#222d3f;color:#fff;font-weight:700}
+.drop{margin-top:12px;border:1.5px dashed #2a3547;border-radius:14px;padding:26px 14px;text-align:center;background:rgba(255,255,255,.015)}
+.drop .ic{font-size:34px}
+.drop .mt{font-size:14.5px;margin-top:9px;color:#dfe6f2;font-weight:600}
+.drop .st{font-size:11.5px;color:var(--dim);margin-top:6px;line-height:1.6}
+.pick{display:inline-block;margin-top:14px;padding:11px 22px;border-radius:11px;font-size:14px;font-weight:700;
+  background:linear-gradient(180deg,#3b6bf0,#2a51c4);border:1px solid #5279ee;color:#fff}
+.picked{margin-top:14px;padding:12px 14px;border-radius:11px;background:rgba(56,211,159,.09);border:1px solid rgba(56,211,159,.3);
+  font-size:13px;color:#bdf5e0;display:none;word-break:break-all}
+.picked.on{display:block}
+.prog{height:7px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:12px;display:none}
+.prog.on{display:block}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38d39f,#5b8cff);transition:width .2s}
+.submit{width:100%;padding:16px 0;border-radius:14px;font-size:16px;font-weight:800;color:#fff;
+  background:linear-gradient(180deg,#3b6bf0,#2a51c4);border:1px solid #5279ee;box-shadow:0 10px 28px -12px #3b6bf0}
+.submit:disabled{opacity:.55;cursor:not-allowed}
+.status{margin-top:16px;padding:14px 16px;border-radius:14px;font-size:13.5px;line-height:1.6;display:none}
+.status.on{display:block}
+.status.ok{background:rgba(56,211,159,.1);border:1px solid rgba(56,211,159,.35);color:#bdf5e0}
+.status.err{background:rgba(255,92,92,.1);border:1px solid rgba(255,92,92,.35);color:#ffc0c0}
+.status b{color:#fff}
+.foot{text-align:center;font-size:11.5px;color:#667285;line-height:1.7;margin-top:20px;padding:0 10px}
+
+/* ============ 皮肤系统（追加层，随大屏同步换皮） ============ */
+:root{--btn-grad:linear-gradient(180deg,#3b6bf0,#2a51c4);--btn-line:#5279ee}
+.skin-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none;background-size:cover;background-position:center}
+.skin-bg::after{content:'';position:absolute;inset:0;background:var(--veil,rgba(6,10,18,.62))}
+html[data-skin],html[data-custom-bg="1"]{--btn-grad:linear-gradient(180deg,#3b6bf0,#2a51c4);--btn-line:#5279ee}
+html[data-skin] body,html[data-custom-bg="1"] body{background:transparent}
+html[data-custom-bg="1"] .skin-bg{display:block;background-image:var(--custom-bg)}
+html[data-custom-bg="1"]{--veil:rgba(6,10,18,.58)}
+.head .logo,.chip.on,.pick,.submit,.prog i{background:var(--btn-grad);border-color:var(--btn-line)}
+html[data-skin="redgold"]{--bg:#0b0d14;--panel:#141722;--line:rgba(242,188,90,.14);--fg:#f7f1e8;--dim:#a79c94;--ok:#38d39f;
+  --btn-grad:linear-gradient(180deg,#d9413a,#a82624);--btn-line:#ef6a5e;--veil:rgba(11,9,14,.55)}
+html[data-skin="redgold"] .chip:not(.on),html[data-skin="redgold"] .tabs,html[data-skin="redgold"] input[type=text],html[data-skin="redgold"] textarea{background:#0e1119}
+html[data-skin="she"]{--bg:#120d17;--panel:#1d1624;--line:rgba(240,196,120,.13);--fg:#f9f2f8;--dim:#b7a5b4;--ok:#38d39f;
+  --btn-grad:linear-gradient(180deg,#c95a9c,#9c3d78);--btn-line:#e07fb8;--veil:rgba(18,10,22,.55)}
+html[data-skin="she"] .chip:not(.on),html[data-skin="she"] .tabs,html[data-skin="she"] input[type=text],html[data-skin="she"] textarea{background:#17111d}
+html[data-skin="sanya"]{--bg:#f2f8fa;--panel:rgba(255,255,255,.76);--line:rgba(18,72,92,.16);--fg:#123240;--dim:#5b7c8a;--ok:#129b76;
+  --btn-grad:linear-gradient(180deg,#159db5,#0c7a92);--btn-line:#2bb3c9;--veil:rgba(244,250,252,.62)}
+html[data-skin="sanya"] .skin-bg{display:block;background-image:url('/assets/sanya-bg.jpg')}
+html[data-skin="sanya"] .skin-bg::after{background:linear-gradient(180deg,rgba(244,250,252,.85),rgba(244,250,252,.45))}
+html[data-custom-bg="1"][data-skin="sanya"] .skin-bg{background-image:var(--custom-bg)}
+html[data-custom-bg="1"][data-skin="sanya"] .skin-bg::after{background:var(--veil)}
+html[data-skin="sanya"] .chip:not(.on),html[data-skin="sanya"] .tabs,html[data-skin="sanya"] input[type=text],html[data-skin="sanya"] textarea{background:#fff;color:var(--fg)}
+html[data-skin="sanya"] .tabs button.on{background:#d7ebf0;color:var(--fg)}
+html[data-skin="sanya"] .foot{color:#3f6573;text-shadow:0 1px 4px rgba(255,255,255,.8)}
+html[data-skin="sanya"] .picked{color:#0a6350;background:rgba(18,155,118,.1);border-color:rgba(18,155,118,.35)}
+html[data-skin="sanya"] .status.ok{color:#0a6350;background:rgba(18,155,118,.12);border-color:rgba(18,155,118,.35)}
+html[data-skin="sanya"] .status.ok b{color:#123240}
+html[data-skin="sanya"] .drop .mt{color:var(--fg)}
+html[data-skin="sanya"] .drop{border-color:rgba(18,72,92,.28)}
+</style>
+</head>
+<body>
+<div class="skin-bg" id="skinBg"></div>
+<div class="wrap">
+  <div class="head">
+    <div class="logo">✦</div>
+    <div>
+      <h1 id="title">课堂作品墙 · 上传</h1>
+      <div class="sub" id="subtitle">每组每个环节只保留 1 个作品，再传会替换掉上一个</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="lab">① 你是哪一组</div>
+    <div class="chips" id="groups"></div>
+  </div>
+
+  <div class="card">
+    <div class="lab">② 当前环节</div>
+    <div class="chips" id="chals"></div>
+  </div>
+
+  <div class="card">
+    <div class="lab">③ 作品名（可留空）</div>
+    <input type="text" id="name" placeholder="例如：三亚文旅 30 秒短片" maxlength="200">
+  </div>
+
+  <div class="card">
+    <div class="lab">④ 作品内容</div>
+    <div class="tabs" id="tabs">
+      <button data-k="file" class="on">图片 / 视频</button>
+      <button data-k="other">其他文件</button>
+      <button data-k="link">链接</button>
+      <button data-k="text">文字</button>
+    </div>
+
+    <div id="paneFile">
+      <div class="drop">
+        <div class="ic" id="fIc">🖼</div>
+        <div class="mt" id="fMt">选择图片或视频</div>
+        <div class="st">支持 jpg / png / mp4 / mov / 手机相册原片，单个不超过 200 MB</div>
+        <label class="pick" for="fileIn">从相册 / 拍照选择</label>
+        <input type="file" id="fileIn" accept="image/*,video/*" hidden>
+      </div>
+    </div>
+
+    <div id="paneOther" style="display:none">
+      <div class="drop">
+        <div class="ic">📄</div>
+        <div class="mt">选择文件</div>
+        <div class="st">支持 PDF / PPT / 文档 / 压缩包等，单个不超过 200 MB</div>
+        <label class="pick" for="otherIn">选择文件</label>
+        <input type="file" id="otherIn" hidden>
+      </div>
+    </div>
+
+    <div id="paneLink" style="display:none;margin-top:12px">
+      <input type="text" id="linkUrl" placeholder="粘贴作品链接 https://..." style="margin-bottom:10px">
+      <input type="text" id="linkNote" placeholder="备注（可选）" maxlength="500">
+    </div>
+
+    <div id="paneText" style="display:none;margin-top:12px">
+      <textarea id="textBody" placeholder="粘贴你的文字作品、提示词、文案…"></textarea>
+    </div>
+
+    <div class="picked" id="picked"></div>
+    <div class="prog" id="prog"><i></i></div>
+    <button class="submit" id="btnSubmit" style="margin-top:16px">提交作品</button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="foot">无需与电脑连接同一 Wi-Fi · 提交后大屏自动刷新<br>如在微信内选不了文件，点右上角「…」→ 在浏览器打开</div>
+</div>
+
+<script>
+const __SC = new URLSearchParams(location.search).get('sharecode');
+const __withSC = u => (!__SC || String(u).includes('sharecode=')) ? u
+  : (String(u).includes('?') ? u + '&sharecode=' + encodeURIComponent(__SC) : u + '?sharecode=' + encodeURIComponent(__SC));
+const __fetch = window.fetch;
+window.fetch = function(u, o){ return __fetch(__withSC(u), o); };
+const __xhrOpen = XMLHttpRequest.prototype.open;
+XMLHttpRequest.prototype.open = function(m, u, ...r){ return __xhrOpen.call(this, m, __withSC(u), ...r); };
+const $ = s => document.querySelector(s);
+let S = null, selG = '', selC = '', kind = 'file', file = null, busy = false;
+const q = new URLSearchParams(location.search);
+
+function show(msg, ok){
+  const el = $('#status');
+  el.className = 'status on ' + (ok ? 'ok' : 'err');
+  el.innerHTML = msg;
+}
+function human(n){
+  if(!n) return '';
+  if(n < 1024*1024) return (n/1024).toFixed(0)+' KB';
+  return (n/1024/1024).toFixed(1)+' MB';
+}
+function renderChips(){
+  $('#groups').innerHTML = (S.groups||[]).map(g=>
+    `<button class="chip${g.id===selG?' on':''}" data-g="${g.id}">${esc(g.name)}</button>`).join('');
+  $('#chals').innerHTML = (S.challenges||[]).map(c=>
+    `<button class="chip${c.id===selC?' on':''}" data-c="${c.id}">${esc(c.name)}</button>`).join('');
+  $$('#groups .chip').forEach(b=> b.onclick = ()=>{ selG=b.dataset.g; renderChips(); refreshCurrent(); });
+  $$('#chals .chip').forEach(b=> b.onclick = ()=>{ selC=b.dataset.c; renderChips(); refreshCurrent(); });
+}
+function $$(s){ return [...document.querySelectorAll(s)]; }
+function esc(s){ return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function refreshCurrent(){
+  if(!S || !selG || !selC) return;
+  const w = S.works?.[selG+'|'+selC];
+  if(w){
+    show(`✅ <b>${esc(groupName(selG))} · ${esc(chalName(selC))}</b> 已提交：${esc(w.name || w.filename || '作品')}<br>重新提交会替换掉这一件。`, true);
+  }else{
+    $('#status').className = 'status';
+  }
+}
+function groupName(id){ return (S.groups||[]).find(x=>x.id===id)?.name || id; }
+function chalName(id){ return (S.challenges||[]).find(x=>x.id===id)?.name || id; }
+
+let customBgUrl = '';
+function applySkin(skin){
+  const root = document.documentElement;
+  const id = ['ocean','sanya','redgold','she'].includes(skin) ? skin : 'ocean';
+  if(id==='ocean' && !customBgUrl){
+    root.removeAttribute('data-skin'); root.removeAttribute('data-custom-bg');
+  }else{
+    root.setAttribute('data-skin', id);
+    if(customBgUrl){ root.setAttribute('data-custom-bg','1'); root.style.setProperty('--custom-bg','url("'+customBgUrl+'")'); }
+    else root.removeAttribute('data-custom-bg');
+  }
+}
+async function loadBg(){
+  try{ customBgUrl = ((await (await fetch('/api/bg',{cache:'no-store'})).json()).url) || ''; }
+  catch(e){ customBgUrl = ''; }
+  applySkin(S?.skin || 'ocean');
+}
+
+async function pull(){
+  try{
+    const r = await fetch('/api/state', {cache:'no-store'});
+    S = await r.json();
+    applySkin(S.skin);
+    $('#title').textContent = (S.title || '作品墙') + ' · 上传';
+    $('#subtitle').textContent = S.subtitle || '每组每个环节只保留 1 个作品';
+    if(!selG || !(S.groups||[]).some(g=>g.id===selG)) selG = q.get('g') || (S.groups[0]||{}).id || '';
+    if(!selC || !(S.challenges||[]).some(c=>c.id===selC)) selC = q.get('c') || (S.challenges[0]||{}).id || '';
+    renderChips();
+    refreshCurrent();
+  }catch(e){ show('连接服务器失败，请稍后重试', false); }
+}
+
+$('#tabs').onclick = e=>{
+  const b = e.target.closest('button[data-k]'); if(!b) return;
+  kind = b.dataset.k;
+  $$('#tabs button').forEach(x=>x.classList.toggle('on', x===b));
+  const panes = {file:'paneFile',other:'paneOther',link:'paneLink',text:'paneText'};
+  Object.values(panes).forEach(id=> $('#'+id).style.display='none');
+  $('#'+panes[kind]).style.display = '';
+  file = null; $('#fileIn').value=''; $('#otherIn').value='';
+  $('#picked').classList.remove('on');
+  $('#status').className='status';
+  if(kind==='file'){ $('#fIc').textContent='🖼'; $('#fMt').textContent='选择图片或视频'; }
+};
+$('#fileIn').onchange = e=>{ file=e.target.files[0]||null; showPicked(); };
+$('#otherIn').onchange = e=>{ file=e.target.files[0]||null; showPicked(); };
+function showPicked(){
+  if(!file) return $('#picked').classList.remove('on');
+  $('#picked').textContent = `已选：${file.name}（${human(file.size)}）`;
+  $('#picked').classList.add('on');
+}
+
+$('#btnSubmit').onclick = async ()=>{
+  if(busy) return;
+  if(!selG || !selC) return show('请选择组别和环节', false);
+  const name = $('#name').value.trim();
+  const done = ()=>{ busy=false; $('#btnSubmit').disabled=false; $('#prog').classList.remove('on'); };
+  busy = true; $('#btnSubmit').disabled = true; $('#status').className='status';
+
+  if(kind==='file' || kind==='other'){
+    if(!file) { done(); return show('请先选择文件', false); }
+    if(file.size > 200*1024*1024){ done(); return show('文件超过 200 MB，请压缩后再传', false); }
+    const q = new URLSearchParams({
+      g:selG, c:selC, n:name || file.name.replace(/\.[^.]+$/,''),
+      fn:file.name, mime:file.type || ''
+    });
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST','/api/put?'+q.toString());
+    $('#prog').classList.add('on');
+    xhr.upload.onprogress = ev=>{
+      if(ev.lengthComputable) $('#prog i').style.width = Math.round(ev.loaded/ev.total*100)+'%';
+    };
+    xhr.onload = async ()=>{
+      done();
+      if(xhr.status>=200 && xhr.status<300){ await pull(); show(`✅ <b>${esc(groupName(selG))}</b> 作品已提交，大屏会自动刷新`, true); }
+      else show('上传失败：'+(JSON.parse(xhr.responseText||'{}').error||xhr.status), false);
+    };
+    xhr.onerror = ()=>{ done(); show('网络中断，上传失败，请重试', false); };
+    xhr.send(file);
+    return;
+  }
+
+  let body;
+  if(kind==='link'){
+    const url = $('#linkUrl').value.trim();
+    if(!/^https?:\/\//i.test(url)){ done(); return show('请填写以 http:// 或 https:// 开头的链接', false); }
+    body = {g:selG,c:selC,kind:'link',name:name||'网页作品',url,note:$('#linkNote').value.trim()};
+  }else{
+    const txt = $('#textBody').value.trim();
+    if(!txt){ done(); return show('请填写文字内容', false); }
+    body = {g:selG,c:selC,kind:'text',name:name||'文字作品',body:txt};
+  }
+  try{
+    const r = await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d = await r.json();
+    done();
+    if(!r.ok) return show('提交失败：'+(d.error||r.status), false);
+    await pull();
+    show(`✅ <b>${esc(groupName(selG))}</b> 作品已提交，大屏会自动刷新`, true);
+  }catch(e){ done(); show('网络中断，提交失败，请重试', false); }
+};
+
+loadBg();
+pull();
+setInterval(pull, 3000);
+</script>
+</body>
+</html>
